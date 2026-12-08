@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>わたしのロードマップ</title>
+<style>
+  :root {
+    --accent: #003DA5;
+    --text: #16233A;
+    --sub: #55688C;
+    --card: #EAF0FA;
+    --bg: #FFFFFF;
+    --line: #9FB3D6;
+    --warn: #B4500A;
+    --warn-bg: #FFF4EA;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans JP", sans-serif;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { border-bottom: 3px solid var(--accent); padding-bottom: 12px; margin-bottom: 24px; }
+  h1 { font-size: 1.5rem; margin: 0; color: var(--accent); letter-spacing: .02em; }
+  .updated { color: var(--sub); font-size: .85rem; margin-top: 4px; }
+  h2 {
+    font-size: 1.05rem; margin: 0 0 12px; color: var(--accent);
+    display: flex; align-items: center; gap: 8px;
+  }
+  h2::before { content: ""; width: 6px; height: 1.1em; background: var(--accent); border-radius: 2px; flex: none; }
+  .lead { color: var(--sub); font-size: .85rem; margin: -4px 0 12px; }
+  .label { color: var(--sub); font-size: .8rem; display: block; line-height: 1.4; }
+  .empty { color: var(--sub); }
+  section { margin-bottom: 32px; }
+
+  /* 目標の一覧 */
+  .goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border-radius: 10px; padding: 14px 16px; }
+  .card .value { font-size: 1rem; font-weight: 600; }
+  .card.ideal { grid-column: 1 / -1; border-left: 5px solid var(--accent); }
+  .card.ideal .value { font-size: 1.15rem; }
+  .history { margin: 8px 0 0; padding: 0; list-style: none; font-size: .85rem; color: var(--sub); }
+  .history li { padding-left: 1.2em; position: relative; }
+  .history li::before { content: "→"; position: absolute; left: 0; }
+  .history li.old { text-decoration: line-through; text-decoration-color: #9AAACC; }
+  .history li:first-child::before { content: "・"; }
+  .stepstate { display: inline-block; font-size: .75rem; border-radius: 999px; padding: 0 8px; margin-top: 4px; }
+  .stepstate.done { background: var(--accent); color: #fff; }
+  .stepstate.notyet { background: var(--bg); color: var(--sub); border: 1px solid var(--line); }
+
+  /* なんで？のツリー（ロジックツリー） */
+  .lt-scroll { overflow-x: auto; padding: 4px 0 8px; -webkit-overflow-scrolling: touch; }
+  .lt, .lt ul { list-style: none; margin: 0; padding: 0; }
+  .box {
+    display: block; background: var(--card); border-radius: 8px;
+    padding: 6px 12px; border: 2px solid transparent;
+  }
+  .box .kind { color: var(--sub); font-size: .72rem; display: block; line-height: 1.3; }
+  .box .kind b { color: var(--accent); }
+  .box .t { font-weight: 600; }
+  .box .memo { display: block; font-size: .78rem; color: var(--sub); line-height: 1.4; margin-top: 2px; }
+  .box.ideal { background: var(--accent); color: #fff; padding: 10px 14px; }
+  .box.ideal .kind, .box.ideal .memo { color: #D6E2F5; }
+  .box.exp { background: #FFFFFF; border-color: var(--line); }
+  .box.step { background: #FFFFFF; border-color: var(--accent); }
+  .box.unsaid { border: 2px dashed var(--warn); background: var(--warn-bg); }
+  .box.ideal.unsaid { color: var(--text); }
+  .box.ideal.unsaid .kind, .box.ideal.unsaid .memo { color: var(--sub); }
+  .tag {
+    display: inline-block; font-size: .68rem; border-radius: 999px; padding: 0 7px;
+    margin-left: 4px; vertical-align: 1px; line-height: 1.6; font-weight: 600;
+  }
+  .tag.unsaid { background: var(--warn); color: #fff; }
+  .tag.done { background: var(--accent); color: #fff; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .78rem; color: var(--sub); margin-top: 10px; }
+  .legend span::before {
+    content: ""; display: inline-block; width: 14px; height: 10px; border-radius: 3px;
+    margin-right: 4px; vertical-align: -1px; background: var(--card);
+  }
+  .legend .l-ideal::before { background: var(--accent); }
+  .legend .l-exp::before { background: #fff; border: 1px solid var(--line); }
+  .legend .l-step::before { background: #fff; border: 2px solid var(--accent); }
+  .legend .l-unsaid::before { background: var(--warn-bg); border: 1px dashed var(--warn); }
+
+  /* スマホ幅：上に理想1つ、下へ枝分かれ（かぎ形の線） */
+  .lt ul { padding-left: 14px; }
+  .lt li { position: relative; padding: 8px 0 0 18px; }
+  .lt > li { padding-left: 0; padding-top: 0; }
+  .lt ul > li::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+    border-left: 2px solid var(--line);
+  }
+  .lt ul > li:last-child::before { bottom: auto; height: 26px; }
+  .lt ul > li::after {
+    content: ""; position: absolute; left: 0; top: 26px; width: 14px;
+    border-top: 2px solid var(--line);
+  }
+
+  /* パソコン幅：左に理想1つ、右へ枝分かれ（KGI→KPI ツリーの形） */
+  @media (min-width: 760px) {
+    .lt li { display: flex; align-items: center; padding: 6px 0 6px 22px; }
+    .lt > li { padding: 0; }
+    .lt .box { width: 168px; flex: none; font-size: .92rem; }
+    .lt .box.ideal { width: 196px; }
+    .lt ul { display: flex; flex-direction: column; padding-left: 22px; position: relative; }
+    .lt ul::before {
+      content: ""; position: absolute; left: 0; top: 50%; width: 22px;
+      border-top: 2px solid var(--line);
+    }
+    .lt ul > li::before { top: 0; bottom: 0; height: auto; }
+    .lt ul > li:first-child::before { top: 50%; }
+    .lt ul > li:last-child::before { bottom: 50%; height: auto; }
+    .lt ul > li:only-child::before { display: none; }
+    .lt ul > li::after { top: 50%; width: 22px; }
+  }
+
+  /* 自分の発見 */
+  .finds { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .finds li { background: var(--card); border-radius: 10px; padding: 10px 14px; }
+  .finds .date { color: var(--sub); font-size: .75rem; display: block; }
+  .finds .q { font-weight: 700; }
+
+  /* 印と書き直し */
+  .marks { display: grid; gap: 12px; }
+  .mark { background: var(--card); border-radius: 10px; padding: 12px 16px; }
+  .mark .head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+  .mark .where { font-weight: 700; }
+  .mark .status { font-size: .75rem; color: var(--sub); }
+  .mark .status.open { color: var(--warn); font-weight: 700; }
+  .ba { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 8px; }
+  .ba div { background: var(--bg); border-radius: 6px; padding: 6px 10px; }
+  .ba .before { color: var(--sub); text-decoration: line-through; text-decoration-color: #9AAACC; }
+  @media (min-width: 640px) { .ba { grid-template-columns: 1fr 1fr; } }
+
+  /* 話して直す */
+  ol.talk { margin: 0; padding-left: 1.4em; }
+  footer { color: var(--sub); font-size: .8rem; border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">わたしのロードマップ</h1>
+    <div class="updated" id="updated"></div>
+  </header>
+
+  <section>
+    <h2>目標の一覧</h2>
+    <div class="goals" id="goals"></div>
+  </section>
+
+  <section>
+    <h2>なんで？のツリー</h2>
+    <p class="lead" id="tree-lead"></p>
+    <div class="lt-scroll"><ul class="lt" id="tree"></ul></div>
+    <div class="legend">
+      <span class="l-ideal">理想</span><span>なんで？（数字は大事な順）</span><span class="l-exp">経験</span><span class="l-step">次の一歩</span><span class="l-unsaid">言えなかった印</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>自分の発見</h2>
+    <ul class="finds" id="finds"></ul>
+  </section>
+
+  <section>
+    <h2>言えなかった所の印と書き直し</h2>
+    <div class="marks" id="marks"></div>
+  </section>
+
+  <section>
+    <h2>話して直す</h2>
+    <ol class="talk">
+      <li>このツリーを見ながら、誰かに話してみる。聞く人には何も渡さなくていい。</li>
+      <li>話してみて、言えなかった所・伝わらなかった所・言葉が出てこなかった所に、自分で印をつける。</li>
+      <li>印の所を書き直す。理想も書き直していい。</li>
+    </ol>
+  </section>
+
+  <footer>
+    このファイルは、あなたのパソコンの中だけにあります。どこにも送信していません。
+    進路を決めるのはあなた自身です。1回で完成させず、何度でも書き直して大丈夫。
+  </footer>
+</div>
+
+<script id="roadmap-data" type="application/json">/*ROADMAP_JSON*/</script>
+<script>
+(function () {
+  var EMPTY = "（まだ空欄）";
+  var raw = document.getElementById("roadmap-data").textContent;
+  var d;
+  try { d = JSON.parse(raw); } catch (e) { d = {}; }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function val(s) { return (s && String(s).trim()) ? String(s) : ""; }
+  function textOrEmpty(parent, s) {
+    if (val(s)) parent.appendChild(document.createTextNode(s));
+    else parent.appendChild(el("span", "empty", EMPTY));
+  }
+
+  // 前の形（version 1）の roadmap.json も読めるようにする
+  function fromV1(d) {
+    var nodes = [], seq = 0;
+    function add(kind, parent, text, memo) {
+      if (!val(text)) return null;
+      var id = "v" + (++seq);
+      nodes.push({ id: id, kind: kind, parent: parent, order: nodes.filter(function (n) { return n.parent === parent; }).length, text: text, memo: memo || "", unsaid: false });
+      return id;
+    }
+    var i = d.ideal || {};
+    var root = add("ideal", null, [i.where, i.with_whom, i.what].filter(val).join("・") || "10年後の理想");
+    var w = add("why", root, i.why);
+    (d.experiences || []).forEach(function (e) { add("exp", w || root, e.text, e.learned); });
+    if (d.goals) add("step", w || root, d.goals.tomorrow);
+    return nodes;
+  }
+
+  var nodes = (d.tree && d.tree.nodes) ? d.tree.nodes.slice() : ((d.version || 1) < 2 && d.ideal ? fromV1(d) : []);
+  var byId = {};
+  nodes.forEach(function (n) { if (n && n.id) byId[n.id] = n; });
+  function kids(id) {
+    return nodes.filter(function (n) { return (n.parent || null) === id && byId[n.id] === n; })
+      .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+  }
+  // 親が見つからない枝は理想の下に置く（壊れたデータでも消えないように）
+  var roots = kids(null).filter(function (n) { return n.kind === "ideal"; });
+  nodes.forEach(function (n) {
+    if (n.parent && !byId[n.parent]) n.parent = roots.length ? roots[0].id : null;
+  });
+  roots = kids(null);
+
+  var steps = d.steps_log || [];
+  function stepState(text) {
+    var hit = null;
+    steps.forEach(function (s) { if (s.text === text) hit = s; });
+    return hit;
+  }
+
+  // タイトルと更新日時
+  if (val(d.title)) document.getElementById("title").textContent = d.title;
+  document.title = val(d.title) || "わたしのロードマップ";
+  document.getElementById("updated").textContent =
+    "最終更新：" + (val(d.updated_at) ? String(d.updated_at).replace("T", " ") : EMPTY);
+
+  // 目標の一覧
+  var g = document.getElementById("goals");
+  var ideal = d.ideal || {};
+  var root = roots[0];
+  var idealNow = val(ideal.text) || (root ? root.text : "");
+  var ic = el("div", "card ideal");
+  ic.appendChild(el("span", "label", "理想の自分像（10年後）"));
+  var iv = el("div", "value"); textOrEmpty(iv, idealNow); ic.appendChild(iv);
+  var hist = (ideal.history || []).filter(function (h) { return val(h.text); });
+  if (hist.length > 1) {
+    ic.appendChild(el("span", "label", "書き直してきた理想（前 → 今）"));
+    var hl = el("ul", "history");
+    hist.forEach(function (h, i) {
+      hl.appendChild(el("li", i < hist.length - 1 ? "old" : "", (val(h.date) ? h.date + "　" : "") + h.text));
+    });
+    ic.appendChild(hl);
+  }
+  g.appendChild(ic);
+
+  var firstWhy = root ? kids(root.id).filter(function (n) { return n.kind === "why"; })[0] : null;
+  var c1 = el("div", "card");
+  c1.appendChild(el("span", "label", "いちばん大事な「なんで？」"));
+  var v1 = el("div", "value"); textOrEmpty(v1, firstWhy ? firstWhy.text : ""); c1.appendChild(v1);
+  g.appendChild(c1);
+
+  var stepNodes = nodes.filter(function (n) { return n.kind === "step"; });
+  var c2 = el("div", "card");
+  c2.appendChild(el("span", "label", "次の一歩"));
+  var v2 = el("div", "value");
+  if (!stepNodes.length) textOrEmpty(v2, "");
+  stepNodes.forEach(function (s) {
+    var row = el("div");
+    row.appendChild(document.createTextNode(s.text));
+    var st = stepState(s.text);
+    if (st) {
+      row.appendChild(document.createTextNode(" "));
+      row.appendChild(el("span", "stepstate " + (st.result === "done" ? "done" : "notyet"),
+        st.result === "done" ? "やった" + (val(st.date) ? "（" + st.date + "）" : "") : "まだ"));
+    }
+    v2.appendChild(row);
+  });
+  c2.appendChild(v2);
+  g.appendChild(c2);
+
+  var doneN = steps.filter(function (s) { return s.result === "done"; }).length;
+  var c3 = el("div", "card");
+  c3.appendChild(el("span", "label", "やった一歩"));
+  c3.appendChild(el("div", "value", doneN + " 歩"));
+  g.appendChild(c3);
+
+  // なんで？のツリー
+  var tree = document.getElementById("tree");
+  document.getElementById("tree-lead").textContent =
+    "左（スマホでは上）が理想。右（下）へ枝分かれするほど、奥の理由。その先に経験と次の一歩。";
+  function kindLabel(n, depth, rank) {
+    if (n.kind === "ideal") return "理想";
+    if (n.kind === "exp") return "経験";
+    if (n.kind === "step") return "次の一歩";
+    return depth <= 1 ? "なんで？" : "さらになんで？";
+  }
+  function box(n, depth, rank, whyN) {
+    var b = el("div", "box " + (n.kind || "why") + (n.unsaid ? " unsaid" : ""));
+    var k = el("span", "kind");
+    k.appendChild(document.createTextNode(kindLabel(n, depth)));
+    if (n.kind === "why" && whyN > 1) { k.appendChild(document.createTextNode(" ")); k.appendChild(el("b", "", "大事な順 " + rank)); }
+    b.appendChild(k);
+    var t = el("span", "t"); textOrEmpty(t, n.text); b.appendChild(t);
+    if (n.unsaid) b.appendChild(el("span", "tag unsaid", "言えなかった"));
+    if (n.kind === "step") {
+      var st = stepState(n.text);
+      if (st && st.result === "done") b.appendChild(el("span", "tag done", "やった"));
+    }
+    if (val(n.memo)) b.appendChild(el("span", "memo", n.memo));
+    return b;
+  }
+  function draw(n, depth, rank, whyN, guard) {
+    var li = el("li");
+    li.appendChild(box(n, depth, rank, whyN));
+    var ks = guard > 12 ? [] : kids(n.id);
+    if (ks.length) {
+      var ul = el("ul");
+      var wn = ks.filter(function (k) { return k.kind === "why"; }).length, r = 0;
+      ks.forEach(function (k) {
+        if (k.kind === "why") r++;
+        ul.appendChild(draw(k, depth + 1, r, wn, guard + 1));
+      });
+      li.appendChild(ul);
+    }
+    return li;
+  }
+  if (!roots.length) {
+    var li = el("li");
+    li.appendChild(box({ kind: "ideal", text: idealNow }, 0, 0, 0));
+    tree.appendChild(li);
+  }
+  roots.forEach(function (r) { tree.appendChild(draw(r, 0, 0, 0, 0)); });
+
+  // 自分の発見
+  var finds = document.getElementById("finds");
+  var fs = d.discoveries || [];
+  if (!fs.length) finds.appendChild(el("li", "empty", "話していくと、自分の言葉で見つけたことがここにたまります。"));
+  fs.slice().reverse().forEach(function (f) {
+    var li = el("li");
+    if (val(f.date)) li.appendChild(el("span", "date", f.date));
+    li.appendChild(el("span", "q", "「" + f.text + "」"));
+    finds.appendChild(li);
+  });
+
+  // 印と書き直し
+  var marks = document.getElementById("marks");
+  var ms = d.marks || [];
+  if (!ms.length) {
+    marks.appendChild(el("div", "mark empty", "まだ印はありません。話してみて、言えなかった所・伝わらなかった所があれば印をつけよう。"));
+  }
+  ms.forEach(function (m) {
+    var c = el("div", "mark");
+    var h = el("div", "head");
+    var target = m.node_id && byId[m.node_id];
+    h.appendChild(el("span", "where", "印：" + (val(m.where) || (target ? target.text : "") || EMPTY)));
+    var done = val(m.after);
+    h.appendChild(el("span", "status" + (done ? "" : " open"), done ? "書き直した" + (val(m.date) ? "（" + m.date + "）" : "") : "まだ書き直していない"));
+    c.appendChild(h);
+    if (val(m.note)) c.appendChild(el("div", "", "気づいたこと：" + m.note));
+    if (val(m.before) || done) {
+      var ba = el("div", "ba");
+      var b = el("div", "before"); b.appendChild(el("span", "label", "前")); b.appendChild(document.createTextNode(val(m.before) || EMPTY));
+      var a = el("div", "after"); a.appendChild(el("span", "label", "後")); textOrEmpty(a, m.after);
+      ba.appendChild(b); ba.appendChild(a);
+      c.appendChild(ba);
+    }
+    marks.appendChild(c);
+  });
+})();
+</script>
+</body>
+</html>

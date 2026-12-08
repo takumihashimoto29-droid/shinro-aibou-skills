@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "title": "わたしのロードマップ",
+  "updated_at": "2026-12-11 17:20",
+  "ideal": {
+    "text": "いろんな得意を持った人と一緒に、見た人がすぐわかるものを作っている",
+    "history": [
+      { "date": "2026-12-08", "text": "チームで、誰かにわかりやすく伝えるものを作ってたい" },
+      { "date": "2026-12-11", "text": "いろんな得意を持った人と一緒に、見た人がすぐわかるものを作っている" }
+    ]
+  },
+  "tree": {
+    "nodes": [
+      { "id": "n1", "kind": "ideal", "parent": null, "order": 0, "text": "いろんな得意を持った人と一緒に、見た人がすぐわかるものを作っている", "memo": "", "unsaid": false, "date": "2026-12-11" },
+      { "id": "n2", "kind": "why", "parent": "n1", "order": 0, "text": "わかってもらえたときがうれしい", "memo": "", "unsaid": false, "date": "2026-12-08" },
+      { "id": "n3", "kind": "why", "parent": "n1", "order": 2, "text": "作るのがそもそも好き", "memo": "", "unsaid": false, "date": "2026-12-08" },
+      { "id": "n4", "kind": "why", "parent": "n1", "order": 1, "text": "一人より誰かとやるほうが楽しい", "memo": "", "unsaid": false, "date": "2026-12-08" },
+      { "id": "n5", "kind": "why", "parent": "n2", "order": 0, "text": "相手の顔がぱっと変わるのが見える", "memo": "", "unsaid": false, "date": "2026-12-08" },
+      { "id": "n6", "kind": "why", "parent": "n5", "order": 0, "text": "", "memo": "うまく言えない", "unsaid": true, "date": "2026-12-08" },
+      { "id": "n7", "kind": "exp", "parent": "n5", "order": 1, "text": "後輩に練習メニューを作ったら「わかりやすい」と言われた。そのとき後輩の顔が変わった", "memo": "中3、部活", "unsaid": false, "date": "2026-12-08" },
+      { "id": "n8", "kind": "step", "parent": "n7", "order": 0, "text": "文化祭のポスター係があるか、顧問の先生に聞いてみる", "memo": "", "unsaid": false, "date": "2026-12-08" },
+      { "id": "n9", "kind": "step", "parent": "n7", "order": 1, "text": "生徒会の人に、次のポスターがいつか聞く", "memo": "", "unsaid": false, "date": "2026-12-11" }
+    ]
+  },
+  "steps_log": [
+    { "text": "文化祭のポスター係があるか、顧問の先生に聞いてみる", "date": "2026-12-11", "result": "done" }
+  ],
+  "discoveries": [
+    { "date": "2026-12-08", "text": "相手の顔がぱっと変わるのが見えるから" },
+    { "date": "2026-12-11", "text": "いろんな得意を持った人と一緒に" }
+  ],
+  "paths": [],
+  "marks": [
+    { "node_id": "n1", "where": "理想の「チームで」", "note": "話したら、どんなチーム？と聞かれて答えられなかった", "before": "チームで、誰かにわかりやすく伝えるものを作ってたい", "after": "いろんな得意を持った人と一緒に、見た人がすぐわかるものを作っている", "date": "2026-12-11" },
+    { "node_id": "n6", "where": "「相手の顔がぱっと変わるのが見える」の、さらになんで？", "note": "やっぱり言えない", "before": "", "after": "", "date": "" }
+  ]
+}

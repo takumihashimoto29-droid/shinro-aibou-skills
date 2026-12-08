@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>わたしのロードマップ</title>
+<style>
+  :root {
+    --accent: #003DA5;
+    --text: #16233A;
+    --sub: #55688C;
+    --card: #EAF0FA;
+    --bg: #FFFFFF;
+    --line: #B9C8E3;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans JP", sans-serif;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { border-bottom: 3px solid var(--accent); padding-bottom: 12px; margin-bottom: 24px; }
+  h1 { font-size: 1.5rem; margin: 0; color: var(--accent); letter-spacing: .02em; }
+  .updated { color: var(--sub); font-size: .85rem; margin-top: 4px; }
+  h2 {
+    font-size: 1.05rem; margin: 0 0 12px; color: var(--accent);
+    display: flex; align-items: center; gap: 8px;
+  }
+  h2::before { content: ""; width: 6px; height: 1.1em; background: var(--accent); border-radius: 2px; }
+  .label { color: var(--sub); font-size: .8rem; display: block; }
+  .empty { color: var(--sub); font-style: normal; }
+  section { margin-bottom: 32px; }
+
+  /* 目標の一覧 */
+  .goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border-radius: 10px; padding: 14px 16px; }
+  .card .value { font-size: 1rem; font-weight: 600; }
+  .card.ideal { grid-column: 1 / -1; border-left: 5px solid var(--accent); }
+  .ideal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px 16px; margin-top: 6px; }
+
+  /* マインドツリー */
+  .tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+  .tree ul { padding-left: 22px; position: relative; }
+  .tree li { position: relative; padding: 6px 0 0 18px; }
+  .tree ul > li::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+    border-left: 2px solid var(--line);
+  }
+  .tree ul > li:last-child::before { bottom: auto; height: 24px; }
+  .tree ul > li::after {
+    content: ""; position: absolute; left: 0; top: 24px; width: 14px;
+    border-top: 2px solid var(--line);
+  }
+  .tree > li { padding-left: 0; }
+  .node {
+    display: inline-block; background: var(--card); border-radius: 8px;
+    padding: 6px 12px; max-width: 100%;
+  }
+  .node .kind { color: var(--sub); font-size: .75rem; display: block; line-height: 1.3; }
+  .node.root { background: var(--accent); color: #fff; font-weight: 700; padding: 10px 14px; }
+  .node.root .kind { color: #D6E2F5; }
+  .node.chosen { outline: 2px solid var(--accent); }
+  .badge {
+    display: inline-block; font-size: .7rem; color: #fff; background: var(--accent);
+    border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: middle;
+  }
+
+  /* 印と書き直し */
+  .marks { display: grid; gap: 12px; }
+  .mark { background: var(--card); border-radius: 10px; padding: 12px 16px; }
+  .mark .head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+  .mark .where { font-weight: 700; }
+  .mark .status { font-size: .75rem; color: var(--sub); }
+  .mark .status.open { color: var(--accent); font-weight: 700; }
+  .ba { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 8px; }
+  .ba div { background: var(--bg); border-radius: 6px; padding: 6px 10px; }
+  .ba .before { color: var(--sub); text-decoration: line-through; text-decoration-color: #9AAACC; }
+  @media (min-width: 640px) { .ba { grid-template-columns: 1fr 1fr; } }
+
+  /* 見せるときの問い */
+  ol.share { margin: 0; padding-left: 1.4em; }
+  footer { color: var(--sub); font-size: .8rem; border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">わたしのロードマップ</h1>
+    <div class="updated" id="updated"></div>
+  </header>
+
+  <section>
+    <h2>目標の一覧</h2>
+    <div class="goals" id="goals"></div>
+  </section>
+
+  <section>
+    <h2>マインドツリー</h2>
+    <ul class="tree" id="tree"></ul>
+  </section>
+
+  <section>
+    <h2>言えなかった所の印と書き直し</h2>
+    <div class="marks" id="marks"></div>
+  </section>
+
+  <section>
+    <h2>人に見せるときの3つの問い</h2>
+    <ol class="share">
+      <li>この「自分の軸」、わたしっぽいと思う？</li>
+      <li>わかりにくいところはある？</li>
+      <li>この将来像を読んで、どう感じた？</li>
+    </ol>
+  </section>
+
+  <footer>
+    このファイルは、あなたのパソコンの中だけにあります。どこにも送信していません。
+    進路を決めるのはあなた自身です。1回で完成させず、何度でも書き直して大丈夫。
+  </footer>
+</div>
+
+<script id="roadmap-data" type="application/json">{
+  "version": 1,
+  "title": "わたしのロードマップ",
+  "updated_at": "2026-12-07 22:40",
+  "ideal": {
+    "where": "",
+    "with_whom": "チームで",
+    "what": "誰かにわかりやすく伝えるものを作っている",
+    "why": "わかってもらえたときがうれしいから"
+  },
+  "axis": [
+    {
+      "text": "相手が何をわかっていないかを先に聞いて、それに合わせて形にするときに、力を発揮できる",
+      "experience_ids": [
+        "e1",
+        "e2",
+        "e3"
+      ]
+    }
+  ],
+  "experiences": [
+    {
+      "id": "e1",
+      "text": "文化祭のクラス展示の看板作りに夢中になった",
+      "learned": ""
+    },
+    {
+      "id": "e2",
+      "text": "中学のとき、部活の後輩に練習メニューを作ったら「わかりやすい」と言われた",
+      "learned": "相手に合わせて説明すると伝わる"
+    },
+    {
+      "id": "e3",
+      "text": "後輩が何をわかっていないかを先に聞いてから作った",
+      "learned": ""
+    }
+  ],
+  "paths": [
+    {
+      "id": "p1",
+      "text": "デザインの勉強ができる学校に行く",
+      "fit": "見る人の反応をもらえる場がありそう",
+      "chosen": true
+    },
+    {
+      "id": "p2",
+      "text": "独学でやる",
+      "fit": "",
+      "chosen": false
+    },
+    {
+      "id": "p3",
+      "text": "大学に行きながら趣味で作る",
+      "fit": "",
+      "chosen": false
+    }
+  ],
+  "chosen_reason": "見る人の反応をもらえる場がありそうだから",
+  "goals": {
+    "gain_next": "作ったものを人に見てもらって意見をもらう経験",
+    "years": "美術部で作品を出す。文化祭のポスターをやる",
+    "tomorrow": "顧問の先生に、文化祭のポスター係があるか聞く"
+  },
+  "marks": [
+    {
+      "where": "自分の軸",
+      "note": "「見る人のことを考えて」がふわっとしてる",
+      "before": "見る人のことを考えて形にするときに、力を発揮できる",
+      "after": "相手が何をわかっていないかを先に聞いて、それに合わせて形にするときに、力を発揮できる",
+      "date": "2026-12-07"
+    },
+    {
+      "where": "理想の「どこで」",
+      "note": "まだ言葉が出てこない",
+      "before": "",
+      "after": "",
+      "date": ""
+    }
+  ]
+}</script>
+<script>
+(function () {
+  var EMPTY = "（まだ空欄）";
+  var raw = document.getElementById("roadmap-data").textContent;
+  var d;
+  try { d = JSON.parse(raw); } catch (e) { d = {}; }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function val(s) { return (s && String(s).trim()) ? String(s) : ""; }
+  function textOrEmpty(parent, s) {
+    if (val(s)) parent.appendChild(document.createTextNode(s));
+    else parent.appendChild(el("span", "empty", EMPTY));
+  }
+
+  // タイトルと更新日時
+  if (val(d.title)) document.getElementById("title").textContent = d.title;
+  document.title = val(d.title) || "わたしのロードマップ";
+  document.getElementById("updated").textContent =
+    "最終更新：" + (val(d.updated_at) ? d.updated_at.replace("T", " ") : EMPTY);
+
+  // 目標の一覧
+  var ideal = d.ideal || {};
+  var goals = d.goals || {};
+  var g = document.getElementById("goals");
+  var ic = el("div", "card ideal");
+  ic.appendChild(el("span", "label", "理想（10年後）"));
+  var grid = el("div", "ideal-grid");
+  [["どこで", ideal.where], ["だれと", ideal.with_whom], ["何をして", ideal.what], ["なぜ", ideal.why]]
+    .forEach(function (p) {
+      var c = el("div");
+      c.appendChild(el("span", "label", p[0]));
+      var v = el("div", "value"); textOrEmpty(v, p[1]); c.appendChild(v);
+      grid.appendChild(c);
+    });
+  ic.appendChild(grid);
+  g.appendChild(ic);
+  [["次の進路で得たいこと", goals.gain_next], ["これから数年でやること", goals.years], ["明日できる一歩", goals.tomorrow]]
+    .forEach(function (p) {
+      var c = el("div", "card");
+      c.appendChild(el("span", "label", p[0]));
+      var v = el("div", "value"); textOrEmpty(v, p[1]); c.appendChild(v);
+      g.appendChild(c);
+    });
+
+  // マインドツリー
+  function node(kind, text, extraCls, badge) {
+    var n = el("span", "node" + (extraCls ? " " + extraCls : ""));
+    n.appendChild(el("span", "kind", kind));
+    textOrEmpty(n, text);
+    if (badge) n.appendChild(el("span", "badge", badge));
+    return n;
+  }
+  var tree = document.getElementById("tree");
+  var rootLi = el("li");
+  var idealText = [ideal.where, ideal.with_whom, ideal.what].filter(val).join("・");
+  rootLi.appendChild(node("理想", idealText, "root"));
+  var rootUl = el("ul");
+
+  // 軸 → 経験
+  var exps = d.experiences || [];
+  var expById = {};
+  exps.forEach(function (e) { if (e.id) expById[e.id] = e; });
+  var used = {};
+  var axes = d.axis || [];
+  if (!axes.length) axes = [{ text: "" }];
+  axes.forEach(function (a) {
+    var li = el("li");
+    li.appendChild(node("自分の軸", a.text));
+    var ids = a.experience_ids || [];
+    var kids = ids.map(function (id) { used[id] = true; return expById[id]; }).filter(Boolean);
+    if (kids.length) {
+      var ul = el("ul");
+      kids.forEach(function (e) {
+        var eli = el("li");
+        eli.appendChild(node("経験", e.text + (val(e.learned) ? "（学んだこと：" + e.learned + "）" : "")));
+        ul.appendChild(eli);
+      });
+      li.appendChild(ul);
+    }
+    rootUl.appendChild(li);
+  });
+  var loose = exps.filter(function (e) { return !used[e.id]; });
+  if (loose.length) {
+    var lli = el("li");
+    lli.appendChild(node("経験", "まだ軸とつながっていない経験"));
+    var lul = el("ul");
+    loose.forEach(function (e) {
+      var eli = el("li");
+      eli.appendChild(node("経験", e.text + (val(e.learned) ? "（学んだこと：" + e.learned + "）" : "")));
+      lul.appendChild(eli);
+    });
+    lli.appendChild(lul);
+    rootUl.appendChild(lli);
+  }
+
+  // 道すじ → 次の一歩
+  var pathsLi = el("li");
+  pathsLi.appendChild(node("道すじ", (d.paths || []).length ? (d.paths.length + "つの道") : ""));
+  var pul = el("ul");
+  (d.paths || []).forEach(function (p) {
+    var li = el("li");
+    var fit = val(p.fit) ? "（軸との合い方：" + p.fit + "）" : "";
+    li.appendChild(node("道", p.text + fit, p.chosen ? "chosen" : "", p.chosen ? "いちばん合う" : ""));
+    if (p.chosen) {
+      var sul = el("ul");
+      [["次の進路で得たいこと", goals.gain_next], ["これから数年", goals.years], ["明日できる一歩", goals.tomorrow]]
+        .forEach(function (s) { var sli = el("li"); sli.appendChild(node(s[0], s[1])); sul.appendChild(sli); });
+      li.appendChild(sul);
+    }
+    pul.appendChild(li);
+  });
+  if (!(d.paths || []).some(function (p) { return p.chosen; })) {
+    var nli = el("li");
+    nli.appendChild(node("明日できる一歩", goals.tomorrow));
+    pul.appendChild(nli);
+  }
+  pathsLi.appendChild(pul);
+  rootUl.appendChild(pathsLi);
+  rootLi.appendChild(rootUl);
+  tree.appendChild(rootLi);
+
+  // 印と書き直し
+  var marks = document.getElementById("marks");
+  var ms = d.marks || [];
+  if (!ms.length) {
+    marks.appendChild(el("div", "mark empty", "まだ印はありません。読み返して、言えなかった所・伝わらなかった所があれば印をつけよう。"));
+  }
+  ms.forEach(function (m) {
+    var c = el("div", "mark");
+    var h = el("div", "head");
+    h.appendChild(el("span", "where", "印：" + (val(m.where) || EMPTY)));
+    var done = val(m.after);
+    h.appendChild(el("span", "status" + (done ? "" : " open"), done ? "書き直した" + (val(m.date) ? "（" + m.date + "）" : "") : "まだ書き直していない"));
+    c.appendChild(h);
+    if (val(m.note)) c.appendChild(el("div", "", "気づいたこと：" + m.note));
+    if (val(m.before) || done) {
+      var ba = el("div", "ba");
+      var b = el("div", "before"); b.appendChild(el("span", "label", "前")); b.appendChild(document.createTextNode(val(m.before) || EMPTY));
+      var a = el("div", "after"); a.appendChild(el("span", "label", "後")); textOrEmpty(a, m.after);
+      ba.appendChild(b); ba.appendChild(a);
+      c.appendChild(ba);
+    }
+    marks.appendChild(c);
+  });
+})();
+</script>
+</body>
+</html>
